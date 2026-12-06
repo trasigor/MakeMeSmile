@@ -117,7 +117,10 @@ void draw_big_sun(Layer *layer, GContext *ctx, GPoint move_to, GColor color_main
   #else
   graphics_draw_line(ctx, GPoint(24-2+correction_X, 49+correction_Y), GPoint(37+correction_X, 49+correction_Y));
   #endif
-  
+
+  // Free the octagon before reusing s_path for the glasses; it used to leak
+  // a GPath on every redraw (once a minute), slowly exhausting the app heap.
+  gpath_destroy(s_path);
   s_path = gpath_create(&GLASSES_PATH_INFO);
   gpath_move_to(s_path, GPoint(correction_X, correction_Y));
   // Fill the path:
